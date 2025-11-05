@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate Extension Icons</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #007AFF;
+      margin-top: 0;
+    }
+    .icon-preview {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .icon-item {
+      text-align: center;
+    }
+    canvas {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      display: block;
+      margin: 10px auto;
+    }
+    button {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .instructions {
+      background: #f0f8ff;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 20px 0;
+      border-left: 4px solid #007AFF;
+    }
+    .success {
+      color: #28a745;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Generate Extension Icons</h1>
+
+    <div class="instructions">
+      <h3>Инструкции:</h3>
+      <ol>
+        <li>Нажмите кнопки ниже, чтобы скачать иконки</li>
+        <li>Сохраните каждую иконку в корневую папку расширения</li>
+        <li>Убедитесь, что имена файлов точно соответствуют: icon16.png, icon48.png, icon128.png</li>
+        <li>Перезагрузите расширение в браузере</li>
+      </ol>
+    </div>
+
+    <h2>Preview and Download:</h2>
+
+    <div class="icon-preview">
+      <div class="icon-item">
+        <h3>16x16</h3>
+        <canvas id="canvas16" width="16" height="16"></canvas>
+        <button onclick="downloadIcon(16)">Download icon16.png</button>
+      </div>
+
+      <div class="icon-item">
+        <h3>48x48</h3>
+        <canvas id="canvas48" width="48" height="48"></canvas>
+        <button onclick="downloadIcon(48)">Download icon48.png</button>
+      </div>
+
+      <div class="icon-item">
+        <h3>128x128</h3>
+        <canvas id="canvas128" width="128" height="128"></canvas>
+        <button onclick="downloadIcon(128)">Download icon128.png</button>
+      </div>
+    </div>
+
+    <button onclick="downloadAll()" style="background: #28a745; font-size: 16px;">📥 Download All Icons</button>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // SVG content
+    const svgContent = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="20" fill="#007AFF"/>
+        <circle cx="64" cy="50" r="20" fill="white"/>
+        <rect x="45" y="75" width="38" height="8" rx="2" fill="white" opacity="0.9"/>
+        <rect x="50" y="88" width="28" height="6" rx="2" fill="white" opacity="0.7"/>
+        <rect x="92" y="72" width="3" height="25" rx="1.5" fill="white"/>
+      </svg>
+    `;
+
+    // Function to draw icon on canvas
+    function drawIcon(size) {
+      const canvas = document.getElementById(`canvas${size}`);
+      const ctx = canvas.getContext('2d');
+
+      const img = new Image();
+      const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+
+      img.onload = function() {
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+      };
+
+      img.src = url;
+    }
+
+    // Function to download icon
+    function downloadIcon(size) {
+      const canvas = document.getElementById(`canvas${size}`);
+      canvas.toBlob(function(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `icon${size}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showStatus(`✅ icon${size}.png downloaded!`);
+      });
+    }
+
+    // Function to download all icons
+    async function downloadAll() {
+      const sizes = [16, 48, 128];
+      for (const size of sizes) {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        downloadIcon(size);
+      }
+      showStatus('✅ All icons downloaded successfully!');
+    }
+
+    // Show status message
+    function showStatus(message) {
+      const status = document.getElementById('status');
+      status.innerHTML = `<div class="success">${message}</div>`;
+      setTimeout(() => {
+        status.innerHTML = '';
+      }, 3000);
+    }
+
+    // Initialize icons on page load
+    window.onload = function() {
+      drawIcon(16);
+      drawIcon(48);
+      drawIcon(128);
+    };
+  </script>
+</body>
+</html>
